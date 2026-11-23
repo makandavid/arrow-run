@@ -8,7 +8,7 @@ public class EnemyAI : MonoBehaviour
     [SerializeField] private int health = 8;
 
     [Header("Behaviour")]
-    [SerializeField] private float fleeSpeed = 3.5f;
+    [SerializeField] private float fleeSpeed = 4.5f;
     [SerializeField] private Vector2 fleeTime = new Vector2(3f, 5f);
     [SerializeField] private float windup = 1.5f;
     [SerializeField] private float pauseAfterVolley = 0.5f;

@@ -19,7 +19,11 @@ public class BowController : MonoBehaviour
     [SerializeField] private float teleportInvulnerability = 1.5f;
     [SerializeField] private float trackStartZ = 0f;
 
+    [Header("Full draw")]
+    [SerializeField] private float fullDrawSpeedFactor = 0.3f;
+
     private Transform player;
+    private PlayerRunner runner;
     private bool charging;
     private float chargeStart, nextShot, tripleUntil, nextTeleport;
 
@@ -28,6 +32,7 @@ public class BowController : MonoBehaviour
     private void Awake()
     {
         player = transform.root;
+        runner = player.GetComponent<PlayerRunner>();
     }
 
     private void Update()
@@ -41,6 +46,9 @@ public class BowController : MonoBehaviour
             if (transform.forward.y < lookDownThreshold) TryTeleport();
             else { charging = true; chargeStart = Time.time; }
         }
+
+        float charge = charging ? Mathf.Clamp01((Time.time - chargeStart) / maxChargeTime) : 0f;
+        if (runner != null) runner.SetSpeedFactor(charge >= 1f ? fullDrawSpeedFactor : 1f);
 
         if (p.press.wasReleasedThisFrame)
         {
