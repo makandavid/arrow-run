@@ -16,6 +16,10 @@ public class Pickup : MonoBehaviour
         baseY = transform.position.y;
     }
 
+    // Called by the spawner right after Instantiate (before Start) so neighbouring
+    // pickups do not bob in step.
+    public void SetPhase(float phase) { bobPhase = Mathf.Repeat(phase, 1f); }
+
     private void Update()
     {
         if (GameManager.Instance.IsOver) return;
