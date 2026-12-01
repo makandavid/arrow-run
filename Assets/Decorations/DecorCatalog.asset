@@ -1,0 +1,32 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7f3a9c1d4e2b48a6b1c8d5e3f0a7294c, type: 3}
+  m_Name: DecorCatalog
+  m_EditorClassIdentifier: 
+  trees:
+  - {fileID: 2621338509900600497, guid: 1d0e2d633db6b9049bd49ae250458869, type: 3}
+  - {fileID: 5406427761114251261, guid: 5381fa0896617c74e8df80b8be627544, type: 3}
+  - {fileID: 3375738810267905021, guid: 68b6bf047f6515144a0402bdd99e2da7, type: 3}
+  plants:
+  - {fileID: 4766666175366799990, guid: f6ff103e79ddb4a45a0ca4a2fae18fe0, type: 3}
+  - {fileID: 8515524083037645128, guid: 57f2b9141363a8b438291b142f7afb7f, type: 3}
+  - {fileID: 3293936720595502337, guid: e7ae35e3b0ef7f043a331a7544c70953, type: 3}
+  - {fileID: 1752525340812514514, guid: fb6b7db1768393c4e81c6319709d0ac7, type: 3}
+  stones:
+  - {fileID: 6125314980629517920, guid: 8c730230cb519a54caaefe2a52613b74, type: 3}
+  - {fileID: 7520844240905493933, guid: 54b56fa39ad85624bbcd64d135695088, type: 3}
+  cacti:
+  - {fileID: 3149975157219023921, guid: d1bc4800823ef624cb087e055a3421da, type: 3}
+  - {fileID: 2404022026621624660, guid: 0b21c896e842ce3439c1538d9bd71c05, type: 3}
+  fences:
+  - {fileID: 2790150509221986183, guid: 0bfc8964853387e46b74e26e792808bb, type: 3}
+  - {fileID: 1669315666492330189, guid: 0242dd10edd60604a91991acf059591f, type: 3}
