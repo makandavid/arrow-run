@@ -20,7 +20,7 @@ public class BowController : MonoBehaviour
     [SerializeField] private float trackStartZ = 0f;
 
     [Header("Full draw")]
-    [SerializeField] private float fullDrawSpeedFactor = 0.3f;
+    [SerializeField] private float fullDrawSpeedFactor = 0.3f; // running speed multiplier while the bow is fully charged
 
     private Transform player;
     private PlayerRunner runner;
@@ -35,24 +35,47 @@ public class BowController : MonoBehaviour
         runner = player.GetComponent<PlayerRunner>();
     }
 
+    private void Start()
+    {
+        ActionButton.Init();
+
+        foreach (InputDevice device in InputSystem.devices)
+            Debug.Log($"Input device: '{device.displayName}' layout={device.layout} " +
+                      $"gamepad={device is Gamepad} joystick={device is Joystick}");
+    }
+
     private void Update()
     {
-        if (GameManager.Instance.IsOver) return;
-        var p = Pointer.current;
-        if (p == null) return;
+        // Same order as the example: register the button, then read it, both every frame. The
+        // very first press therefore binds and acts on the same frame (the example behaves the
+        // same way, because it saves the keycode before it reads it).
+        ActionButton.RegisterActionButton();
 
-        if (p.press.wasPressedThisFrame)
+        if (GameManager.Instance.IsOver) return;
+
+        bool isLookingDown = transform.forward.y < lookDownThreshold;
+
+        if (ActionButton.ReadInput())
         {
-            if (transform.forward.y < lookDownThreshold) TryTeleport();
-            else { charging = true; chargeStart = Time.time; }
+            if (isLookingDown)
+            {
+                TryTeleport();
+            }
+            else if (!charging)
+            {
+                charging = true;
+                chargeStart = Time.time;
+            }
         }
 
         float charge = charging ? Mathf.Clamp01((Time.time - chargeStart) / maxChargeTime) : 0f;
         if (runner != null) runner.SetSpeedFactor(charge >= 1f ? fullDrawSpeedFactor : 1f);
 
-        if (p.press.wasReleasedThisFrame)
+        // Only one button exists, so the release always belongs to the press that started the
+        // draw - there is no second control that could cancel it.
+        if (charging && ActionButton.WasReleasedThisFrame)
         {
-            if (charging) Shoot(Mathf.Clamp01((Time.time - chargeStart) / maxChargeTime));
+            Shoot(charge);
             charging = false;
         }
     }
