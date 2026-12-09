@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using UnityEditor;
 using UnityEngine;
+using UnityEngine.Rendering;
 
 // Turns the raw landscape models in Assets/Models into ready-to-spawn prefabs under
 // Assets/Prefabs/Decor, and fills Assets/Decorations/DecorCatalog.asset with them.
@@ -202,6 +203,11 @@ public static class DecorationBaker
             }
 
             renderer.sharedMaterials = materials;
+
+            // Decor is scenery: it must never cast shadows. 360 shadow-casting trees would
+            // destroy the frame rate on a phone, and Cardboard renders every frame twice.
+            renderer.shadowCastingMode = ShadowCastingMode.Off;
+            renderer.receiveShadows = false;
         }
     }
 

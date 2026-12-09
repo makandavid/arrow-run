@@ -1,3 +1,4 @@
+using Google.XR.Cardboard;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
@@ -22,10 +23,18 @@ public class BowController : MonoBehaviour
     [Header("Full draw")]
     [SerializeField] private float fullDrawSpeedFactor = 0.3f; // running speed multiplier while the bow is fully charged
 
+    [Header("Recenter")]
+    [SerializeField] private float doubleTapWindow = 0.35f; // two taps closer together than this recenter the view
+    [SerializeField] private float tapMaxHold = 0.2f; // a press shorter than this is a tap, not a draw
+
     private Transform player;
     private PlayerRunner runner;
     private bool charging;
     private float chargeStart, nextShot, tripleUntil, nextTeleport;
+
+    private float pressTime; // when the current press started
+    private float lastTapTime = float.NegativeInfinity; // release time of the previous tap
+    private bool suppressPress; // this press is the second half of a recenter gesture
 
     public void GrantTripleShot(float seconds) { tripleUntil = Time.time + seconds; }
 
@@ -46,9 +55,6 @@ public class BowController : MonoBehaviour
 
     private void Update()
     {
-        // Same order as the example: register the button, then read it, both every frame. The
-        // very first press therefore binds and acts on the same frame (the example behaves the
-        // same way, because it saves the keycode before it reads it).
         ActionButton.RegisterActionButton();
 
         if (GameManager.Instance.IsOver) return;
@@ -57,7 +63,16 @@ public class BowController : MonoBehaviour
 
         if (ActionButton.ReadInput())
         {
-            if (isLookingDown)
+            pressTime = Time.time;
+
+            if (Time.time - lastTapTime <= doubleTapWindow)
+            {
+                RecenterView();
+                suppressPress = true;
+                charging = false;
+                lastTapTime = float.NegativeInfinity;
+            }
+            else if (isLookingDown)
             {
                 TryTeleport();
             }
@@ -71,13 +86,31 @@ public class BowController : MonoBehaviour
         float charge = charging ? Mathf.Clamp01((Time.time - chargeStart) / maxChargeTime) : 0f;
         if (runner != null) runner.SetSpeedFactor(charge >= 1f ? fullDrawSpeedFactor : 1f);
 
-        // Only one button exists, so the release always belongs to the press that started the
-        // draw - there is no second control that could cancel it.
-        if (charging && ActionButton.WasReleasedThisFrame)
+        if (ActionButton.WasReleasedThisFrame)
         {
-            Shoot(charge);
-            charging = false;
+            if (suppressPress)
+            {
+                suppressPress = false;
+            }
+            else
+            {
+                bool wasTap = Time.time - pressTime <= tapMaxHold;
+
+                if (wasTap) lastTapTime = Time.time;
+
+                if (charging)
+                {
+                    charging = false;
+                    if (!wasTap) Shoot(charge);
+                }
+            }
         }
+    }
+
+    public void RecenterView()
+    {
+        if (!Application.isEditor) Api.Recenter();
+        Debug.Log("Recentered the view.");
     }
 
     private void TryTeleport()
