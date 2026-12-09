@@ -10,6 +10,7 @@ public class EditorLook : MonoBehaviour
     private void Update()
     {
         var m = Mouse.current;
+        ActionButton.Reserve(m.rightButton);
         if (m == null || !m.rightButton.isPressed) return;
         Vector2 d = m.delta.ReadValue() * 0.1f;
         yaw += d.x;
