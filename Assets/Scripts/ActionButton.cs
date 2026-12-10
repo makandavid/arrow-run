@@ -55,6 +55,8 @@ public static class ActionButton
 
     public static bool WasReleasedThisFrame => bound != null && bound.wasReleasedThisFrame;
 
+    public static bool IsHeld => bound != null && bound.isPressed;
+
     public static void Rebind()
     {
         bound = null;

@@ -27,8 +27,13 @@ public class BowController : MonoBehaviour
     [SerializeField] private float doubleTapWindow = 0.35f; // two taps closer together than this recenter the view
     [SerializeField] private float tapMaxHold = 0.2f; // a press shorter than this is a tap, not a draw
 
+    [Header("Shield")]
+    [SerializeField] private float shieldGazeAngle = 7f;
+    [SerializeField] private float shieldGazeDistance = 5f;
+
     private Transform player;
     private PlayerRunner runner;
+    private Shield carriedShield;
     private bool charging;
     private float chargeStart, nextShot, tripleUntil, nextTeleport;
 
@@ -59,6 +64,14 @@ public class BowController : MonoBehaviour
 
         if (GameManager.Instance.IsOver) return;
 
+        if (carriedShield != null)
+        {
+            charging = false;
+            carriedShield.SetRaised(ActionButton.IsHeld);
+            if (runner != null) runner.SetSpeedFactor(1f);
+            return;
+        }
+
         bool isLookingDown = transform.forward.y < lookDownThreshold;
 
         if (ActionButton.ReadInput())
@@ -71,6 +84,10 @@ public class BowController : MonoBehaviour
                 suppressPress = true;
                 charging = false;
                 lastTapTime = float.NegativeInfinity;
+            }
+            else if (TryPickUpShield())
+            {
+                charging = false;
             }
             else if (isLookingDown)
             {
@@ -111,6 +128,32 @@ public class BowController : MonoBehaviour
     {
         if (!Application.isEditor) Api.Recenter();
         Debug.Log("Recentered the view.");
+    }
+
+    private bool TryPickUpShield()
+    {
+        Shield best = null;
+        float bestDistance = shieldGazeDistance;
+
+        foreach (Shield shield in FindObjectsByType<Shield>())
+        {
+            if (shield == null || shield.Carried) continue;
+
+            Vector3 to = shield.transform.position - transform.position;
+            float distance = to.magnitude;
+
+            if (distance > bestDistance || distance < 0.01f) continue;
+            if (Vector3.Angle(transform.forward, to) > shieldGazeAngle) continue;
+
+            best = shield;
+            bestDistance = distance;
+        }
+
+        if (best == null) return false;
+
+        carriedShield = best;
+        carriedShield.PickUp(transform);
+        return true;
     }
 
     private void TryTeleport()

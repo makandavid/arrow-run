@@ -1,7 +1,6 @@
 using System.Collections;
 using TMPro;
 using UnityEngine;
-using UnityEngine.InputSystem;
 using UnityEngine.SceneManagement;
 
 public class GameManager : MonoBehaviour
@@ -25,9 +24,9 @@ public class GameManager : MonoBehaviour
     {
         if (IsOver)
         {
-            // Guard against Pointer being null right after a scene reload on Android.
-            var p = Pointer.current;
-            if (Time.time - endTime > 1.5f && p != null && p.press.wasPressedThisFrame)
+            // Register first, in case the game ended before the player ever pressed a button.
+            ActionButton.RegisterActionButton();
+            if (Time.time - endTime > 1.5f && ActionButton.ReadInput())
             {
                 StartCoroutine(ReloadSceneAsync());
             }
@@ -50,6 +49,6 @@ public class GameManager : MonoBehaviour
         if (IsOver) return;
         IsOver = true;
         endTime = Time.time;
-        hud.text = (won ? "YOU WIN" : "GAME OVER") + "\nTap to restart";
+        hud.text = (won ? "YOU WIN" : "GAME OVER") + "\nPress to restart";
     }
 }

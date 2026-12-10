@@ -8,6 +8,8 @@ public class Arrow : MonoBehaviour
     private bool fromPlayer;
     private Rigidbody rb;
 
+    public bool FromPlayer => fromPlayer;
+
     private void Awake() { rb = GetComponent<Rigidbody>(); }
 
     public void Launch(Vector3 velocity, bool player)
@@ -40,6 +42,8 @@ public class Arrow : MonoBehaviour
         }
         else
         {
+            if (other.GetComponentInParent<Shield>() != null) { Destroy(gameObject); return; }
+
             var player = other.GetComponentInParent<PlayerHealth>();
             if (player != null)
             {
