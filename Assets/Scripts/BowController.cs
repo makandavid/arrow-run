@@ -31,6 +31,9 @@ public class BowController : MonoBehaviour
     [SerializeField] private float shieldGazeAngle = 7f;
     [SerializeField] private float shieldGazeDistance = 5f;
 
+    [Header("Bow view")]
+    [SerializeField] private BowView bowView;
+
     private Transform player;
     private PlayerRunner runner;
     private Shield carriedShield;
@@ -122,6 +125,20 @@ public class BowController : MonoBehaviour
                 }
             }
         }
+    }
+
+    private void LateUpdate()
+    {
+        if (bowView == null) return;
+
+        if (GameManager.Instance.IsOver)
+        {
+            bowView.SetCharging(false);
+            return;
+        }
+
+        bowView.SetVisible(carriedShield == null);
+        bowView.SetCharging(charging);
     }
 
     public void RecenterView()
