@@ -34,11 +34,15 @@ public class BowController : MonoBehaviour
     [Header("Bow view")]
     [SerializeField] private BowView bowView;
 
+    [Header("Feedback")]
+    [SerializeField] private Vignette vignette;
+
     private Transform player;
     private PlayerRunner runner;
     private Shield carriedShield;
     private bool charging;
     private float chargeStart, nextShot, tripleUntil, nextTeleport;
+    private float chargeAmount; // 0..1 draw strength, mirrored to the vignette
 
     private float pressTime; // when the current press started
     private float lastTapTime = float.NegativeInfinity; // release time of the previous tap
@@ -104,6 +108,7 @@ public class BowController : MonoBehaviour
         }
 
         float charge = charging ? Mathf.Clamp01((Time.time - chargeStart) / maxChargeTime) : 0f;
+        chargeAmount = charge;
         if (runner != null) runner.SetSpeedFactor(charge >= 1f ? fullDrawSpeedFactor : 1f);
 
         if (ActionButton.WasReleasedThisFrame)
@@ -129,6 +134,12 @@ public class BowController : MonoBehaviour
 
     private void LateUpdate()
     {
+        if (vignette != null)
+        {
+            bool chargingNow = charging && carriedShield == null && !GameManager.Instance.IsOver;
+            vignette.SetCharge(chargingNow ? chargeAmount : 0f);
+        }
+
         if (bowView == null) return;
 
         if (GameManager.Instance.IsOver)
@@ -182,6 +193,7 @@ public class BowController : MonoBehaviour
         pos.z = Mathf.Max(trackStartZ, pos.z - teleportDistance);
         player.position = pos;
 
+        if (vignette != null) vignette.TeleportFlash();
         health.GrantInvulnerability(teleportInvulnerability);
     }
 
