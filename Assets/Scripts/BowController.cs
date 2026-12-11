@@ -10,7 +10,7 @@ public class BowController : MonoBehaviour
     [Header("Shooting")]
     [SerializeField] private float minSpeed = 20f;
     [SerializeField] private float maxSpeed = 150f;
-    [SerializeField] private float maxChargeTime = 2f;
+    [SerializeField] private float maxChargeTime = 1f;
     [SerializeField] private float shootCooldown = 0.8f;
 
     [Header("Teleport")]
@@ -42,11 +42,21 @@ public class BowController : MonoBehaviour
     private Shield carriedShield;
     private bool charging;
     private float chargeStart, nextShot, tripleUntil, nextTeleport;
-    private float chargeAmount; // 0..1 draw strength, mirrored to the vignette
 
     private float pressTime; // when the current press started
     private float lastTapTime = float.NegativeInfinity; // release time of the previous tap
     private bool suppressPress; // this press is the second half of a recenter gesture
+
+    // 0 at rest, 1 at full draw. It reads Time.time directly, so the HUD bar and
+    // the white vignette fill in exactly maxChargeTime seconds.
+    public float Charge
+    {
+        get
+        {
+            if (!charging || carriedShield != null || GameManager.Instance.IsOver) return 0f;
+            return Mathf.Clamp01((Time.time - chargeStart) / maxChargeTime);
+        }
+    }
 
     public void GrantTripleShot(float seconds) { tripleUntil = Time.time + seconds; }
 
@@ -108,7 +118,6 @@ public class BowController : MonoBehaviour
         }
 
         float charge = charging ? Mathf.Clamp01((Time.time - chargeStart) / maxChargeTime) : 0f;
-        chargeAmount = charge;
         if (runner != null) runner.SetSpeedFactor(charge >= 1f ? fullDrawSpeedFactor : 1f);
 
         if (ActionButton.WasReleasedThisFrame)
@@ -134,11 +143,7 @@ public class BowController : MonoBehaviour
 
     private void LateUpdate()
     {
-        if (vignette != null)
-        {
-            bool chargingNow = charging && carriedShield == null && !GameManager.Instance.IsOver;
-            vignette.SetCharge(chargingNow ? chargeAmount : 0f);
-        }
+        if (vignette != null) vignette.SetCharge(Charge);
 
         if (bowView == null) return;
 

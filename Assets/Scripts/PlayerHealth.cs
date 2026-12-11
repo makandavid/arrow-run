@@ -8,10 +8,17 @@ public class PlayerHealth : MonoBehaviour
     [Header("Feedback")]
     [SerializeField] private Vignette vignette;
 
+    private int maxLives;
     private float invulnUntil;
 
     public int Lives => lives;
+    public float Fraction => maxLives > 0 ? Mathf.Clamp01(lives / (float)maxLives) : 0f;
     public bool Invulnerable => Time.time < invulnUntil;
+
+    private void Awake()
+    {
+        maxLives = Mathf.Max(1, lives);
+    }
 
     public void GrantInvulnerability(float seconds)
     {

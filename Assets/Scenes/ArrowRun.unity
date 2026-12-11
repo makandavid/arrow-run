@@ -178,6 +178,7 @@ GameObject:
   - component: {fileID: 128108730}
   - component: {fileID: 128108736}
   - component: {fileID: 128108735}
+  - component: {fileID: 1520000001}
   m_Layer: 0
   m_Name: Main Camera
   m_TagString: MainCamera
@@ -425,7 +426,7 @@ MonoBehaviour:
   health: {fileID: 1021812140}
   minSpeed: 20
   maxSpeed: 150
-  maxChargeTime: 2
+  maxChargeTime: 1
   shootCooldown: 0.8
   lookDownThreshold: -0.3
   teleportDistance: 6
@@ -596,8 +597,6 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: '::'
   hud: {fileID: 995897961}
-  player: {fileID: 1021812140}
-  enemy: {fileID: 2115233805}
 --- !u!4 &440255037
 Transform:
   m_ObjectHideFlags: 0
@@ -1057,6 +1056,7 @@ Transform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!212 &1510000004
 SpriteRenderer:
+  serializedVersion: 3
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
@@ -1093,7 +1093,7 @@ SpriteRenderer:
   m_IgnoreNormalsForChartDetection: 0
   m_ImportantGI: 0
   m_StitchLightmapSeams: 1
-  m_SelectedEditorRenderState: 3
+  m_SelectedEditorRenderState: 0
   m_MinimumChartSize: 4
   m_AutoUVMaxDistance: 0.5
   m_AutoUVMaxAngle: 89
@@ -1102,6 +1102,7 @@ SpriteRenderer:
   m_SortingLayerID: 0
   m_SortingLayer: 0
   m_SortingOrder: 0
+  m_MaskInteraction: 0
   m_Sprite: {fileID: 0}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
@@ -1111,8 +1112,8 @@ SpriteRenderer:
   m_AdaptiveModeThreshold: 0.5
   m_SpriteTileMode: 0
   m_WasSpriteAssigned: 0
-  m_MaskInteraction: 0
   m_SpriteSortPoint: 0
+  m_BlendShapeWeights: []
 --- !u!114 &1510000005
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1138,6 +1139,31 @@ MonoBehaviour:
   teleportDuration: 2
   chargeColor: {r: 1, g: 1, b: 1, a: 1}
   chargeAlpha: 0.45
+--- !u!114 &1520000001
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 128108728}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9d3f6b1c8e4a42d7b0c5f9e2a7d3b681, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: '::'
+  player: {fileID: 1021812140}
+  enemy: {fileID: 2115233805}
+  bow: {fileID: 128108736}
+  distance: 0.5
+  edgeInset: 0.06
+  topInset: 0.08
+  healthWidth: 0.3
+  healthHeight: 0.035
+  chargeLength: 0.4
+  backgroundColor: {r: 0, g: 0, b: 0, a: 0.55}
+  playerColor: {r: 0.2, g: 0.85, b: 0.3, a: 1}
+  enemyColor: {r: 0.95, g: 0.2, b: 0.15, a: 1}
+  chargeColor: {r: 1, g: 0.85, b: 0.25, a: 1}
 --- !u!1 &1783464257
 GameObject:
   m_ObjectHideFlags: 0

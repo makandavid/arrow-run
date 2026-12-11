@@ -33,6 +33,14 @@ public class EnemyAI : MonoBehaviour
     private Vector3 playerVelocity;
 
     public int Health => health;
+    public float HealthFraction => maxHealth > 0 ? Mathf.Clamp01(health / (float)maxHealth) : 0f;
+
+    private int maxHealth;
+
+    private void Awake()
+    {
+        maxHealth = Mathf.Max(1, health);
+    }
 
     private void Start()
     {
@@ -47,6 +55,7 @@ public class EnemyAI : MonoBehaviour
 
     private void Update()
     {
+        // Do nothing after the game has ended.
         if (GameManager.Instance.IsOver) return;
 
         // The volley is always aimed at the player
