@@ -93,6 +93,7 @@ public class Shield : MonoBehaviour
         raised = true;
         targetPosition = raisedPosition;
         consumeAt = Time.time + consumeDelay;
+        GameAudio.PlayShieldBlock(transform.position);
 
         Debug.Log("Shield blocked an arrow.");
     }

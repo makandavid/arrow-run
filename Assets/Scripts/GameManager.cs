@@ -45,6 +45,9 @@ public class GameManager : MonoBehaviour
         IsOver = true;
         endTime = Time.time;
 
+        if (won) GameAudio.PlayWin();
+        else GameAudio.PlayLose();
+
         if (hud == null) return;
 
         hud.textWrappingMode = TextWrappingModes.NoWrap;

@@ -425,7 +425,7 @@ MonoBehaviour:
   arrowPrefab: {fileID: 3211296816739736602, guid: bc767594be99ae24e992c4fdc912ba36, type: 3}
   health: {fileID: 1021812140}
   minSpeed: 20
-  maxSpeed: 150
+  maxSpeed: 80
   maxChargeTime: 1
   shootCooldown: 0.8
   lookDownThreshold: -0.3
@@ -577,6 +577,7 @@ GameObject:
   m_Component:
   - component: {fileID: 440255037}
   - component: {fileID: 440255036}
+  - component: {fileID: 440255038}
   m_Layer: 0
   m_Name: GameManager
   m_TagString: Untagged
@@ -612,6 +613,29 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &440255038
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 440255035}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b41f6c2d9e7a4c58a1d3f5b7e9c0a2d4, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  arrowSwish: {fileID: 8300000, guid: cbc07d66c4e264d42b511e56abb762e3, type: 3}
+  enemyHit: {fileID: 8300000, guid: ed0d209f21056fc41bbdf4dfe985ab1f, type: 3}
+  playerHit: {fileID: 8300000, guid: 5eedcb33996a3354989d258230fd0042, type: 3}
+  shieldBlock: {fileID: 8300000, guid: 29fd41f0fc5aae541a0d32b0f7eadf78, type: 3}
+  winJingle: {fileID: 8300000, guid: 8a9ca549eaeecd14bbf642bf94dc3423, type: 3}
+  loseSound: {fileID: 8300000, guid: 1dcdc08d20d3279458d4c4e553277306, type: 3}
+  tripleShotPickupSound: {fileID: 8300000, guid: 4a8d292c1ddabdf458d1ec480546fb6a, type: 3}
+  teleportSound: {fileID: 8300000, guid: 789f33ced0bc5824e9d00c17bbeda717, type: 3}
+  volume: 0.8
+  backgroundMusic: {fileID: 8300000, guid: 0265b4c1ae0b693429046fff8fab7fe7, type: 3}
+  musicVolume: 0.35
 --- !u!1 &832575517
 GameObject:
   m_ObjectHideFlags: 0

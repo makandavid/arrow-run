@@ -32,6 +32,7 @@ public class Pickup : MonoBehaviour
     public void Collect()
     {
         FindAnyObjectByType<BowController>().GrantTripleShot(duration);
+        GameAudio.PlayTripleShotPickup(transform.position);
         Destroy(gameObject);
     }
 }

@@ -198,6 +198,8 @@ public class BowController : MonoBehaviour
         pos.z = Mathf.Max(trackStartZ, pos.z - teleportDistance);
         player.position = pos;
 
+        GameAudio.PlayTeleport();
+
         if (vignette != null) vignette.TeleportFlash();
         health.GrantInvulnerability(teleportInvulnerability);
     }
@@ -206,6 +208,7 @@ public class BowController : MonoBehaviour
     {
         if (Time.time < nextShot) return;
         nextShot = Time.time + shootCooldown;
+        GameAudio.PlayShot();
 
         float speed = Mathf.Lerp(minSpeed, maxSpeed, charge);
         Vector3 origin = transform.position + transform.forward * 0.6f - transform.up * 0.15f;

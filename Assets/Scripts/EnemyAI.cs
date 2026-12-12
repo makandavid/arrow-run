@@ -133,6 +133,7 @@ public class EnemyAI : MonoBehaviour
 
     public void TakeHit(int dmg)
     {
+        GameAudio.PlayEnemyHit(transform.position);
         health -= dmg;
         if (health <= 0)
         {

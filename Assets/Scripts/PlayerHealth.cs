@@ -29,6 +29,7 @@ public class PlayerHealth : MonoBehaviour
     {
         if (Invulnerable || GameManager.Instance.IsOver) return;
         lives--;
+        GameAudio.PlayPlayerHit();
         if (vignette != null) vignette.HitFlash();
         GrantInvulnerability(hitGraceTime);
         if (lives <= 0) GameManager.Instance.EndGame(false);
