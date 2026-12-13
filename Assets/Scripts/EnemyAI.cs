@@ -44,7 +44,8 @@ public class EnemyAI : MonoBehaviour
 
     private void Start()
     {
-        rend = GetComponentInChildren<Renderer>();
+        Transform model = transform.childCount > 0 ? transform.GetChild(0) : transform;
+        rend = model.GetComponentInChildren<Renderer>();
         baseColor = rend.material.color;
 
         strafeCenter = transform.position.x;

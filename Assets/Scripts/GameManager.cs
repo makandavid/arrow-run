@@ -52,7 +52,7 @@ public class GameManager : MonoBehaviour
 
         hud.textWrappingMode = TextWrappingModes.NoWrap;
         hud.fontStyle = FontStyles.Bold;
-        hud.fontSize = 9f;
+        hud.fontSize = 5f;
         hud.alignment = TextAlignmentOptions.Center;
         hud.text = (won ? "YOU WIN" : "GAME OVER") + "\nPress to restart";
 
@@ -69,7 +69,7 @@ public class GameManager : MonoBehaviour
         float blockHeight = hud.GetRenderedValues().y;
         if (blockHeight > 0.001f)
         {
-            float scale = viewHeight * 0.35f / blockHeight; // message block = 35% of the view
+            float scale = viewHeight * 0.2f / blockHeight; // message block = 20% of the view
             hud.transform.localScale = Vector3.one * scale;
         }
     }

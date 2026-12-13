@@ -742,7 +742,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: Sample text
+  m_text: 
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
@@ -751,8 +751,8 @@ MonoBehaviour:
   m_fontMaterials: []
   m_fontColor32:
     serializedVersion: 2
-    rgba: 4294967295
-  m_fontColor: {r: 1, g: 1, b: 1, a: 1}
+    rgba: 4280256759
+  m_fontColor: {r: 0.96981126, g: 0.5326976, b: 0.12259876, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
   m_fontColorGradient:
@@ -769,8 +769,8 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 3
-  m_fontSizeBase: 3
+  m_fontSize: 5
+  m_fontSizeBase: 5
   m_fontWeight: 400
   m_enableAutoSizing: 0
   m_fontSizeMin: 18
@@ -1045,6 +1045,40 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 7d3f1a9c2b8e4f6d0a1c3e5b7d9f2a84, type: 3}
   m_Name: 
   m_EditorClassIdentifier: '::'
+--- !u!1001 &1451000001
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 2115233804}
+    m_Modifications:
+    - target: {fileID: -8679921383154817045, guid: 60ac582944db98742b8a4505d4ef42ad, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 60ac582944db98742b8a4505d4ef42ad, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: -0.9055
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 60ac582944db98742b8a4505d4ef42ad, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: 60ac582944db98742b8a4505d4ef42ad, type: 3}
+      propertyPath: m_Name
+      value: Archer
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: 60ac582944db98742b8a4505d4ef42ad, type: 3}
+--- !u!4 &1451000002 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: 60ac582944db98742b8a4505d4ef42ad, type: 3}
+  m_PrefabInstance: {fileID: 1451000001}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1 &1510000001
 GameObject:
   m_ObjectHideFlags: 0
@@ -1834,7 +1868,7 @@ MeshRenderer:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 2115233800}
-  m_Enabled: 1
+  m_Enabled: 0
   m_CastShadows: 1
   m_ReceiveShadows: 1
   m_DynamicOccludee: 1
@@ -1893,10 +1927,11 @@ Transform:
   m_GameObject: {fileID: 2115233800}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 1, z: 40}
-  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_LocalPosition: {x: 0, y: 1.5, z: 40}
+  m_LocalScale: {x: 1.5, y: 1.5, z: 1.5}
   m_ConstrainProportionsScale: 0
-  m_Children: []
+  m_Children:
+  - {fileID: 1451000002}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!114 &2115233805
@@ -1920,7 +1955,7 @@ MonoBehaviour:
   pauseAfterVolley: 0.5
   strafeAmplitude: 3
   strafeFrequency: 0.15
-  arrowsPerVolley: 11
+  arrowsPerVolley: 12
   volleyWidth: 10
   maxSpreadAngle: 30
   aimHeight: 1
