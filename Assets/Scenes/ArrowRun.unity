@@ -635,7 +635,7 @@ MonoBehaviour:
   teleportSound: {fileID: 8300000, guid: 789f33ced0bc5824e9d00c17bbeda717, type: 3}
   volume: 0.8
   backgroundMusic: {fileID: 8300000, guid: 0265b4c1ae0b693429046fff8fab7fe7, type: 3}
-  musicVolume: 0.35
+  musicVolume: 0.45
 --- !u!1 &832575517
 GameObject:
   m_ObjectHideFlags: 0
