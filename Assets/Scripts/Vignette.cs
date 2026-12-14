@@ -1,18 +1,11 @@
 using UnityEngine;
 
-// Screen vignette: red when the player is hit, black when they teleport,
-// white while the bow is being drawn.
-//
-// A screen-space Canvas does not render correctly in stereo VR, so the vignette
-// is a SpriteRenderer on a quad that is a child of the camera and is resized
-// every frame to cover the whole view. The gradient itself is a small texture
-// that is generated in Awake, so the project needs no shader and no image file.
 [RequireComponent(typeof(SpriteRenderer))]
 public class Vignette : MonoBehaviour
 {
     [Header("Placement")]
-    [SerializeField] private float distance = 0.3f;  // metres in front of the camera
-    [SerializeField] private float margin = 1.35f;   // extra size so the quad always reaches the screen corners
+    [SerializeField] private float distance = 0.3f;
+    [SerializeField] private float margin = 1.35f; 
 
     [Header("Shape")]
     [Tooltip("Distance from the centre where the tint starts, as a fraction of the sprite's half size (0.5 = edge).")]
@@ -37,8 +30,8 @@ public class Vignette : MonoBehaviour
 
     private Camera cam;
     private SpriteRenderer quad;
-    private Material overlay;     // our own copy of Vignette.mat, so the asset on disk is never changed
-    private Texture2D gradient;   // radial alpha, generated once
+    private Material overlay;
+    private Texture2D gradient;
 
     private float flashStart, flashDuration, flashAlpha;
     private Color flashColor;
@@ -51,8 +44,6 @@ public class Vignette : MonoBehaviour
         overlay = quad.material;
 
         gradient = BuildGradient();
-        // pixelsPerUnit = texture size makes the sprite exactly 1 x 1 world unit;
-        // FitToView then scales it to the field of view.
         quad.sprite = Sprite.Create(gradient, new Rect(0f, 0f, gradient.width, gradient.height),
                                     new Vector2(0.5f, 0.5f), gradient.width);
 
@@ -70,7 +61,6 @@ public class Vignette : MonoBehaviour
     {
         FitToView();
 
-        // One-shot flashes fade out quadratically: strong at first, then a soft tail.
         float flash = 0f;
         if (Time.time < flashStart + flashDuration)
         {
@@ -84,22 +74,27 @@ public class Vignette : MonoBehaviour
         else Apply(flashColor, flash);
     }
 
-    // Called by BowController every frame while the bow is drawn (0 = rest, 1 = full draw).
     public void SetCharge(float value)
     {
         charge = Mathf.Clamp01(value);
     }
 
-    // Called by PlayerHealth when the player loses a life.
     public void HitFlash()
     {
         Flash(hitColor, hitAlpha, hitDuration);
     }
 
-    // Called by BowController when the player teleports.
     public void TeleportFlash()
     {
         Flash(teleportColor, teleportAlpha, teleportDuration);
+    }
+
+    public void Clear()
+    {
+        flashStart = -1f;
+        flashDuration = 0f;
+        charge = 0f;
+        Apply(Color.white, 0f);
     }
 
     private void Flash(Color color, float alpha, float duration)
@@ -118,8 +113,6 @@ public class Vignette : MonoBehaviour
         overlay.SetColor("_Color", color);
     }
 
-    // The vignette image: white RGB (the tint comes from _Color), and alpha that
-    // grows with the distance from the centre of the sprite.
     private Texture2D BuildGradient()
     {
         int size = Mathf.Max(4, textureSize);
@@ -133,7 +126,7 @@ public class Vignette : MonoBehaviour
         {
             for (int x = 0; x < size; x++)
             {
-                float dx = (x + 0.5f) / size - 0.5f; // -0.5 .. 0.5 across the sprite
+                float dx = (x + 0.5f) / size - 0.5f;
                 float dy = (y + 0.5f) / size - 0.5f;
                 float distance = Mathf.Sqrt(dx * dx + dy * dy);
 
@@ -143,12 +136,10 @@ public class Vignette : MonoBehaviour
         }
 
         texture.SetPixels32(pixels);
-        texture.Apply(false, true); // upload once and drop the CPU copy - it is never read again
+        texture.Apply(false, true);
         return texture;
     }
 
-    // Size the quad from the camera's field of view so it always fills the screen,
-    // even after Cardboard changes the field of view for the phone that is used.
     private void FitToView()
     {
         if (cam == null) return;

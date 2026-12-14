@@ -47,7 +47,7 @@ public class Arrow : MonoBehaviour
             var player = other.GetComponentInParent<PlayerHealth>();
             if (player != null)
             {
-                if (player.Invulnerable) return;   // flies straight through while teleport-dodging (not implemented yet)
+                if (player.Invulnerable) return;   // flies straight through while teleport-dodging
                 player.Hit();
                 Destroy(gameObject);
                 return;

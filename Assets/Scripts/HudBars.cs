@@ -1,9 +1,6 @@
 using UnityEngine;
 using UnityEngine.UI;
 
-// Health and charge bars for the HUD. A screen-space Canvas breaks in stereo VR,
-// so this is a world-space Canvas in front of the camera. Every bar is an Image;
-// each frame the only thing that changes is its fillAmount.
 public class HudBars : MonoBehaviour
 {
     [Header("Sources")]
@@ -12,16 +9,14 @@ public class HudBars : MonoBehaviour
     [SerializeField] private BowController bow;
 
     [Header("Placement")]
-    // Close to the eye so the bars stay above the ground when the player looks down;
-    // the vignette (0.3 m) is still in front of it.
-    [SerializeField] private float distance = 0.5f;    // metres in front of the eye
-    [SerializeField] private float edgeInset = 0.06f;  // part of the view kept clear at the sides
-    [SerializeField] private float topInset = 0.08f;   // part of the view kept clear at the top
+    [SerializeField] private float distance = 0.5f;
+    [SerializeField] private float edgeInset = 0.06f;
+    [SerializeField] private float topInset = 0.08f;
 
     [Header("Size (part of the view)")]
     [SerializeField] private float healthWidth = 0.30f;
     [SerializeField] private float healthHeight = 0.035f;
-    [SerializeField] private float chargeLength = 0.40f; // fraction of the view height
+    [SerializeField] private float chargeLength = 0.40f;
 
     [Header("Colours")]
     [SerializeField] private Color backgroundColor = new Color(0f, 0f, 0f, 0.55f);
@@ -44,7 +39,6 @@ public class HudBars : MonoBehaviour
         cam = GetComponent<Camera>();
         if (cam == null) cam = GetComponentInParent<Camera>();
 
-        // One 1 x 1 white sprite for every bar; each Image tints it.
         square = Sprite.Create(Texture2D.whiteTexture, new Rect(0f, 0f, 1f, 1f),
                                new Vector2(0.5f, 0.5f), 1f);
 
@@ -55,7 +49,7 @@ public class HudBars : MonoBehaviour
 
         canvas = canvasObject.AddComponent<Canvas>();
         canvas.renderMode = RenderMode.WorldSpace;
-        canvas.sortingOrder = 10; // above the vignette and the bow, like the old sprites
+        canvas.sortingOrder = 10;
         canvas.enabled = false;
         canvasRect = (RectTransform)canvasObject.transform;
 
@@ -79,14 +73,11 @@ public class HudBars : MonoBehaviour
     {
         if (cam == null) return;
 
-        // Hidden after the game ends, where the big message takes over.
         bool visible = player != null && enemy != null && bow != null
                        && GameManager.Instance != null && !GameManager.Instance.IsOver;
         if (canvas.enabled != visible) canvas.enabled = visible;
         if (!visible) return;
 
-        // The visible plane at the bars' distance. Cardboard sets the field of
-        // view per phone, so the canvas is resized instead of baked into the scene.
         float halfHeight = distance * Mathf.Tan(cam.fieldOfView * 0.5f * Mathf.Deg2Rad);
         float height = halfHeight * 2f;
         float width = height * cam.aspect;
@@ -103,8 +94,6 @@ public class HudBars : MonoBehaviour
         chargeFill.fillAmount = bow.Charge;
     }
 
-    // The canvas is exactly the visible plane, so anchors are easy to read:
-    // (0, 1) is the top-left corner, (1, 1) the top-right, (1, 0.5) the right edge.
     private void Layout(float width, float height)
     {
         canvasRect.sizeDelta = new Vector2(width, height);
@@ -147,8 +136,6 @@ public class HudBars : MonoBehaviour
         fill.fillMethod = method;
         fill.fillOrigin = origin;
 
-        // The fill stretches over the background; fillAmount clips it from the
-        // chosen origin, so no position or size maths is needed.
         var fillRect = (RectTransform)fillObject.transform;
         fillRect.anchorMin = Vector2.zero;
         fillRect.anchorMax = Vector2.one;

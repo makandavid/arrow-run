@@ -9,7 +9,7 @@ public class BowController : MonoBehaviour
 
     [Header("Shooting")]
     [SerializeField] private float minSpeed = 20f;
-    [SerializeField] private float maxSpeed = 150f;
+    [SerializeField] private float maxSpeed = 80f;
     [SerializeField] private float maxChargeTime = 1f;
     [SerializeField] private float shootCooldown = 0.8f;
 
@@ -24,8 +24,12 @@ public class BowController : MonoBehaviour
     [SerializeField] private float fullDrawSpeedFactor = 0.3f; // running speed multiplier while the bow is fully charged
 
     [Header("Recenter")]
-    [SerializeField] private float doubleTapWindow = 0.35f; // two taps closer together than this recenter the view
-    [SerializeField] private float tapMaxHold = 0.2f; // a press shorter than this is a tap, not a draw
+    [SerializeField] private float doubleTapWindow = 0.35f;
+    [SerializeField] private float tapMaxHold = 0.2f;
+
+    [Header("Gaze recenter")]
+    [SerializeField] private float gazeRecenterPitch = -0.85f; // look this far down
+    [SerializeField] private float gazeRecenterHold = 2f;
 
     [Header("Shield")]
     [SerializeField] private float shieldGazeAngle = 7f;
@@ -40,15 +44,17 @@ public class BowController : MonoBehaviour
     private Transform player;
     private PlayerRunner runner;
     private Shield carriedShield;
+    private Shield gazeShield;
+    private VrUi ui;
     private bool charging;
     private float chargeStart, nextShot, tripleUntil, nextTeleport;
+    private float gazeRecenterTime;
+    private float recenterMessageUntil;
 
     private float pressTime; // when the current press started
     private float lastTapTime = float.NegativeInfinity; // release time of the previous tap
     private bool suppressPress; // this press is the second half of a recenter gesture
 
-    // 0 at rest, 1 at full draw. It reads Time.time directly, so the HUD bar and
-    // the white vignette fill in exactly maxChargeTime seconds.
     public float Charge
     {
         get
@@ -64,6 +70,9 @@ public class BowController : MonoBehaviour
     {
         player = transform.root;
         runner = player.GetComponent<PlayerRunner>();
+
+        ui = GetComponent<VrUi>();
+        if (ui == null) ui = gameObject.AddComponent<VrUi>();
     }
 
     private void Start()
@@ -79,7 +88,27 @@ public class BowController : MonoBehaviour
     {
         ActionButton.RegisterActionButton();
 
-        if (GameManager.Instance.IsOver) return;
+        if (ui != null && ui.IsPaused)
+        {
+            ui.HandlePausedInput();
+            return;
+        }
+
+        if (GameManager.Instance.IsOver)
+        {
+            ClearGazeShield();
+            return;
+        }
+
+        UpdateGazeShield();
+
+        if (ui != null && ui.PauseButtonGazed && ActionButton.ReadInput())
+        {
+            charging = false;
+            ClearGazeShield();
+            ui.Pause();
+            return;
+        }
 
         if (carriedShield != null)
         {
@@ -88,6 +117,8 @@ public class BowController : MonoBehaviour
             if (runner != null) runner.SetSpeedFactor(1f);
             return;
         }
+
+        if (TryGazeRecenter()) return;
 
         bool isLookingDown = transform.forward.y < lookDownThreshold;
 
@@ -143,6 +174,8 @@ public class BowController : MonoBehaviour
 
     private void LateUpdate()
     {
+        if (ui != null && ui.IsPaused) return;
+
         if (vignette != null) vignette.SetCharge(Charge);
 
         if (bowView == null) return;
@@ -165,27 +198,109 @@ public class BowController : MonoBehaviour
 
     private bool TryPickUpShield()
     {
-        Shield best = null;
-        float bestDistance = shieldGazeDistance;
+        if (gazeShield == null) return false;
 
-        foreach (Shield shield in FindObjectsByType<Shield>())
+        carriedShield = gazeShield;
+        gazeShield = null;
+        carriedShield.SetHighlighted(false);
+        carriedShield.PickUp(transform);
+
+        if (ui != null)
         {
-            if (shield == null || shield.Carried) continue;
-
-            Vector3 to = shield.transform.position - transform.position;
-            float distance = to.magnitude;
-
-            if (distance > bestDistance || distance < 0.01f) continue;
-            if (Vector3.Angle(transform.forward, to) > shieldGazeAngle) continue;
-
-            best = shield;
-            bestDistance = distance;
+            ui.SetSelection(false);
+            ui.SetHint(null);
         }
 
-        if (best == null) return false;
+        return true;
+    }
 
-        carriedShield = best;
-        carriedShield.PickUp(transform);
+    private void UpdateGazeShield()
+    {
+        Shield best = null;
+
+        if (carriedShield == null)
+        {
+            float bestDistance = shieldGazeDistance;
+
+            foreach (Shield shield in Shield.Active)
+            {
+                if (shield == null || shield.Carried) continue;
+
+                Vector3 to = shield.transform.position - transform.position;
+                float distance = to.magnitude;
+
+                if (distance > bestDistance || distance < 0.01f) continue;
+                if (Vector3.Angle(transform.forward, to) > shieldGazeAngle) continue;
+
+                best = shield;
+                bestDistance = distance;
+            }
+        }
+
+        if (best != gazeShield)
+        {
+            if (gazeShield != null) gazeShield.SetHighlighted(false);
+
+            gazeShield = best;
+            if (gazeShield != null) gazeShield.SetHighlighted(true);
+        }
+
+        if (ui != null)
+        {
+            ui.SetSelection(gazeShield != null);
+            ui.SetHint(gazeShield != null ? "Press to pick up shield" : null);
+        }
+    }
+
+    private void ClearGazeShield()
+    {
+        if (gazeShield != null) gazeShield.SetHighlighted(false);
+
+        gazeShield = null;
+
+        if (ui != null)
+        {
+            ui.SetSelection(false);
+            ui.SetHint(null);
+        }
+    }
+
+    private bool TryGazeRecenter()
+    {
+        if (Time.time < recenterMessageUntil && transform.forward.y < gazeRecenterPitch)
+        {
+            if (ui != null) ui.SetHint("View recentered");
+            return true;
+        }
+
+        bool lookingDown = transform.forward.y < gazeRecenterPitch;
+
+        if (!lookingDown || charging || ActionButton.IsHeld)
+        {
+            if (gazeRecenterTime > 0f)
+            {
+                gazeRecenterTime = 0f;
+                if (ui != null) ui.SetHint(gazeShield != null ? "Press to pick up shield" : null);
+            }
+
+            return false;
+        }
+
+        gazeRecenterTime += Time.deltaTime;
+
+        if (ui != null)
+        {
+            int seconds = Mathf.Max(1, Mathf.CeilToInt(gazeRecenterHold - gazeRecenterTime));
+            ui.SetHint("Hold to recenter " + seconds + "s");
+        }
+
+        if (gazeRecenterTime < gazeRecenterHold) return false;
+
+        gazeRecenterTime = 0f;
+        recenterMessageUntil = Time.time + 1.5f;
+        RecenterView();
+        if (ui != null) ui.SetHint("View recentered");
+
         return true;
     }
 

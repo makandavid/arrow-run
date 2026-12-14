@@ -1,14 +1,6 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// Places fallen logs across the track so the player has to steer around them, and keeps only the
-// ones near the player active. That is the same distance culling DecorationSpawner uses, for the
-// same reason: a Cardboard phone renders every frame twice and cannot afford a whole track of
-// props at once.
-//
-// The logs are placed once in Start and never move. A broken log destroys itself, so it is gone
-// for the rest of the session - including after the infinite-track wrap takes the player back to
-// z 0. Making the spawner recycle them is the next step if the later laps should be as full.
 public class LogSpawner : MonoBehaviour
 {
     [SerializeField] private LogObstacle logPrefab;

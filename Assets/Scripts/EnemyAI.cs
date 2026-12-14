@@ -56,10 +56,8 @@ public class EnemyAI : MonoBehaviour
 
     private void Update()
     {
-        // Do nothing after the game has ended.
         if (GameManager.Instance.IsOver) return;
 
-        // The volley is always aimed at the player
         Vector3 delta = player.position - lastPlayerPosition;
         lastPlayerPosition = player.position;
         if (delta.sqrMagnitude < 1f)

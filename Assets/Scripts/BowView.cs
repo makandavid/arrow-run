@@ -70,7 +70,7 @@ public class BowView : MonoBehaviour
     {
         Bounds bounds = Measure(part, space);
         float longest = Mathf.Max(bounds.size.x, Mathf.Max(bounds.size.y, bounds.size.z));
-        if (longest < 0.0001f) return;   // no renderer, keep the authored transform
+        if (longest < 0.0001f) return;
 
         part.localScale *= size / longest;
 

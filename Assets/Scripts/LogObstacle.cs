@@ -33,25 +33,21 @@ public class LogObstacle : MonoBehaviour
 
         Bounds bounds = Measure();
 
-        // Standing up: turn it 90 degrees around Z so its long side lies down.
         if (bounds.size.y > bounds.size.x && bounds.size.y > bounds.size.z)
         {
             intact.localRotation = Quaternion.Euler(0f, 0f, 90f);
             bounds = Measure();
         }
 
-        // Running along the track (Z): turn it so the long side runs across it (X).
         if (bounds.size.z > bounds.size.x)
         {
             intact.localRotation = Quaternion.Euler(0f, 90f, 0f) * intact.localRotation;
             bounds = Measure();
         }
 
-        // One uniform scale, so the log keeps its proportions: only the length is prescribed.
         intact.localScale *= length / Mathf.Max(bounds.size.x, 0.0001f);
         bounds = Measure();
 
-        // Centre the log on the prefab origin and put its underside on y 0, where the track is.
         intact.localPosition -= new Vector3(bounds.center.x, bounds.min.y, bounds.center.z);
         bounds = Measure();
 

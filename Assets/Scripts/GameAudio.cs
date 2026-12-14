@@ -41,7 +41,7 @@ public class GameAudio : MonoBehaviour
         spatial = spatialObject.AddComponent<AudioSource>();
         spatial.playOnAwake = false;
         spatial.spatialBlend = 1f;
-        spatial.rolloffMode = AudioRolloffMode.Linear; // predictable loudness at the enemy's 15-50 m
+        spatial.rolloffMode = AudioRolloffMode.Linear;
         spatial.minDistance = 5f;
         spatial.maxDistance = 100f;
 
@@ -85,7 +85,6 @@ public class GameAudio : MonoBehaviour
         if (clip != null) source.PlayOneShot(clip, volume);
     }
 
-    // The win/lose jingle replaces the music instead of playing on top of it.
     private void PlayEnding(AudioClip clip)
     {
         if (clip == null) return;

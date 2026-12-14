@@ -3,27 +3,28 @@ using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.SceneManagement;
 
-// The start screen is its own scene, so the game scene has no pause and no
-// "has the game started yet" checks. This builds one text block in front of
-// the camera and loads the game when the action button is pressed.
 public class MenuController : MonoBehaviour
 {
     [SerializeField] private string gameScene = "ArrowRun";
     [SerializeField] private TMP_FontAsset font;
-    [SerializeField] private float distance = 1.6f; // metres in front of the eye
+    [SerializeField] private float distance = 1.6f;
     [SerializeField] private Color textColor = Color.white;
 
     private const string Message =
-        "<size=120><b>ARROW RUN</b></size>\n\n" +
-        "Press the button to start\n\n" +
-        "Hold to draw, release to shoot\n" +
-        "Stick or A/D to steer\n" +
-        "Look down and press to teleport\n" +
-        "Double-tap to recenter";
+        "<size=110><b>ARROW RUN</b></size>\n\n" +
+        "<size=46>Goal: hit the archer 8 times.\n" +
+        "He fires volleys; you have 3 lives.\n" +
+        "Shields block arrows; pickups give triple shot.</size>\n\n" +
+        "<size=46>Hold = draw, release = shoot. Stick / A-D = steer.\n" +
+        "Look down + press = teleport. Double-tap = recenter.\n" +
+        "In game: tilt your head up to PAUSE, then press.</size>\n\n" +
+        "<size=38>Safety: clear 2 x 2 m around you.\n" +
+        "Play seated if new to VR. Take a break every 15 min.\n" +
+        "Remove the headset if you feel dizzy or unwell.</size>\n\n" +
+        "<size=52>Press the button to start</size>";
 
     private void Awake()
     {
-        // The menu is the first scene, so it sets the frame rate before the game does.
         Application.targetFrameRate = 60;
 
         if (font == null) font = TMP_Settings.defaultFontAsset;
@@ -33,8 +34,6 @@ public class MenuController : MonoBehaviour
 
     private void Start()
     {
-        // Restore the button saved on an earlier run. Steering keys are reserved
-        // here too, so pressing A/D on a PC can never be bound as the action button.
         ActionButton.Init();
         if (Keyboard.current != null)
         {
@@ -51,9 +50,6 @@ public class MenuController : MonoBehaviour
         SceneManager.LoadScene(gameScene);
     }
 
-    // A world-space Canvas is used because a screen-space one breaks in stereo
-    // VR. The canvas is 1600 x 1000 "pixels" and scaled down to 1.6 x 1.0 m,
-    // the usual trick for readable world-space UI.
     private void BuildScreen()
     {
         var canvasObject = new GameObject("Menu Canvas", typeof(RectTransform));

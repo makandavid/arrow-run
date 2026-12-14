@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 
 public class Shield : MonoBehaviour
@@ -22,13 +23,29 @@ public class Shield : MonoBehaviour
     private bool blocking;
     private float consumeAt;
     private Vector3 targetPosition;
+    private Vector3 baseScale;
+    private bool highlighted;
 
     public bool Carried => carried;
+
+    private static readonly List<Shield> active = new List<Shield>();
+    public static IReadOnlyList<Shield> Active => active;
+
+    private void OnEnable()
+    {
+        if (!active.Contains(this)) active.Add(this);
+    }
+
+    private void OnDisable()
+    {
+        active.Remove(this);
+    }
 
     private void Awake()
     {
         hitbox = GetComponent<BoxCollider>();
         Fit(worldHeight);
+        baseScale = transform.localScale;
 
         if (hitbox != null) hitbox.enabled = false;
     }
@@ -63,6 +80,8 @@ public class Shield : MonoBehaviour
 
         transform.localRotation = Quaternion.Euler(carriedRotation);
         Fit(carriedHeight);
+        baseScale = transform.localScale;
+        highlighted = false;
         transform.localPosition = restPosition;
         targetPosition = restPosition;
 
@@ -80,6 +99,17 @@ public class Shield : MonoBehaviour
         targetPosition = value ? raisedPosition : restPosition;
 
         if (hitbox != null) hitbox.enabled = value;
+    }
+
+    public void SetHighlighted(bool value)
+    {
+        if (highlighted == value) return;
+
+        highlighted = value;
+
+        if (carried) return;
+
+        transform.localScale = baseScale * (value ? 1.12f : 1f);
     }
 
     private void OnTriggerEnter(Collider other)
